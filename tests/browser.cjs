@@ -17,7 +17,7 @@ const check=(name,detail)=>{result.checks.push({name,detail});console.log('PASS'
       await page.screenshot({path:`${out}/${width}-hero.png`});
       assert.equal(await page.locator('h1').count(),1);
       assert.deepEqual(await page.locator('.stack-list li').evaluateAll(els=>els.map(el=>el.childNodes[1].textContent)),['n8n','Gemini','ChatGPT','Claude Code, Codex']);
-      await page.locator('#show-all').click();assert.equal(await page.locator('.case-card:visible').count(),6);
+      await page.locator('#show-all').click();assert.equal(await page.locator('.case-card:visible').count(),7);
       for(const section of ['cases','services','process','about','certificates','pricing','reviews','contact'])await page.locator('#'+section).scrollIntoViewIfNeeded();
       const geometry=await page.evaluate(()=>{
         const entries=[];
@@ -54,12 +54,12 @@ const check=(name,detail)=>{result.checks.push({name,detail});console.log('PASS'
     });
     const page=await context.newPage();await page.goto(base);
     // Every filter and case; browser history preserves the selected filter.
-    const counts={all:6,ecom:3,ai:4,analytics:3};
+    const counts={all:7,ecom:3,ai:5,analytics:3};
     for(const [filter,count] of Object.entries(counts)){await page.locator(`[data-filter="${filter}"]`).click();assert.equal(await page.locator('.case-card:visible').count(),count);assert.equal(await page.locator(`[data-filter="${filter}"]`).getAttribute('aria-pressed'),'true');}
     const slugs=await page.locator('dialog.case-dialog').evaluateAll(ds=>ds.map(d=>d.id.slice(5)));
     for(const slug of slugs){await page.goto(base+'/#case/'+slug);await page.waitForSelector('dialog[open]');assert.equal(await page.locator('dialog[open]').getAttribute('id'),'case-'+slug);await page.reload();await page.waitForSelector('dialog[open]');await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('dialog[open]'));}
     await page.goto(base+'/#cases');await page.locator('[data-filter="ecom"]').click();const opener=page.locator('.case-card:visible [data-case-link]').first();await opener.click();await page.waitForSelector('dialog[open]');await page.goBack();assert.equal(await page.locator('.case-card:visible').count(),3);await page.goForward();await page.waitForSelector('dialog[open]');await page.locator('dialog[open] [data-context]').click();assert.match(await page.locator('#description').inputValue(),/Urban Trend Shop/);assert.equal(await page.locator('#name').evaluate(el=>el===document.activeElement),true);
-    check('six deep links, reload, Back/Forward, filters and context','passed');
+    check('case deep links, reload, Back/Forward, filters and context','passed');
     for(let i=0;i<3;i++){
       const button=page.locator('[data-certificate]').nth(i);await button.focus();await page.keyboard.press(i===1?'Space':'Enter');await page.waitForSelector('dialog.cert-dialog[open]');
       await page.keyboard.press('Shift+Tab');assert.ok(await page.locator('dialog[open]').evaluate(d=>d.contains(document.activeElement)));
@@ -78,7 +78,7 @@ const check=(name,detail)=>{result.checks.push({name,detail});console.log('PASS'
     // Equivalent CSS layout viewport after 200% and 400% zoom of a 1280px desktop.
     for(const width of [640,320]){await page.setViewportSize({width,height:900});await page.goto(base);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);await page.screenshot({path:`${out}/reflow-${width}.png`,fullPage:true});}
     check('desktop reflow equivalent 200% / 400%','640px and 320px CSS layout widths; browser zoom UI not exercised');
-    await page.goto(base+'/Portfolio.html');assert.equal(await page.locator('.case-card').count(),6);check('Portfolio.html alias','same generated content');
+    await page.goto(base+'/Portfolio.html');assert.equal(await page.locator('.case-card').count(),7);check('Portfolio.html alias','same generated content');
     try{const AxeBuilder=require('@axe-core/playwright').default;await page.goto(base);const axe=await new AxeBuilder({page}).analyze();result.axe={violations:axe.violations,passes:axe.passes.length};fs.writeFileSync(`${out}/axe.json`,JSON.stringify(result.axe,null,2));}catch(e){result.axe={error:e.message};}
     await context.close();
     const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const np=await nojs.newPage();await np.goto(base);assert.ok(await np.locator('h1').isVisible());assert.ok(await np.locator('a[href="mailto:mironcukroman602@gmail.com"]').first().isVisible());await np.screenshot({path:`${out}/no-javascript.png`,fullPage:true});await nojs.close();check('no JavaScript','full static offer and direct contacts remain');

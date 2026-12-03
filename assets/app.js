@@ -11,7 +11,7 @@ let filter='all',expanded=false;
 function renderCases(){
   let count=0;
   cards.forEach((card,i)=>{const visible=(filter==='all'||card.dataset.category.split(' ').includes(filter))&&(expanded||i<3);card.hidden=!visible;if(visible)count++;});
-  document.querySelector('#case-count').textContent=expanded?`Показано робіт: ${count} із 6`:'Вибрані роботи: 3 із 6';
+  document.querySelector('#case-count').textContent=expanded?`Показано робіт: ${count} із ${cards.length}`:`Вибрані роботи: ${count} із ${cards.length}`;
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
   document.querySelector('#show-all').hidden=expanded;
 }
